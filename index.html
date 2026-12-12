@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="درَسلي — مخطط دراسي بسيط لتنظيم المهام ومتابعة التقدم." >
+  <title>دَرْسلي — مخططك الدراسي</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="دَرْسلي - الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">د</span>
+        <span><strong>دَرْسلي</strong><small>خطوة صغيرة كل يوم</small></span>
+      </a>
+      <div class="topbar-actions">
+        <span class="today-label" id="todayLabel"></span>
+        <button class="button button-quiet" id="exportButton" type="button" title="تنزيل نسخة احتياطية">تصدير البيانات</button>
+        <label class="button button-quiet file-label" for="importInput">استيراد</label>
+        <input id="importInput" type="file" accept="application/json,.json" hidden>
+      </div>
+    </header>
+
+    <main id="home" class="main-content">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">مساحتك للتعلّم</p>
+          <h1>رتّب أفكارك، وابدأ <span>بخطوة.</span></h1>
+          <p class="intro">اجمع واجباتك ومهامك الدراسية في مكان واحد، وتابع تقدّمك بهدوء.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true"><span>✦</span><span>✓</span><span>✎</span></div>
+      </section>
+
+      <section class="stats-grid" aria-label="ملخص المهام">
+        <article class="stat-card">
+          <span class="stat-icon stat-violet" aria-hidden="true">▤</span>
+          <div><p>كل المهام</p><strong id="totalCount">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-blue" aria-hidden="true">◷</span>
+          <div><p>قيد الإنجاز</p><strong id="activeCount">0</strong></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-green" aria-hidden="true">✓</span>
+          <div><p>مكتملة</p><strong id="doneCount">0</strong></div>
+        </article>
+        <article class="stat-card progress-card">
+          <div class="progress-heading"><p>إنجازك</p><strong id="progressPercent">0٪</strong></div>
+          <div class="progress-track" role="progressbar" aria-label="نسبة إنجاز المهام" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><span id="progressBar"></span></div>
+          <small id="progressCaption">كل بداية تستحق التقدير.</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <div class="tasks-panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">خطتك اليومية</p><h2>مهامي الدراسية</h2></div>
+            <span class="task-counter" id="visibleCount">0 مهمة</span>
+          </div>
+
+          <form class="task-form" id="taskForm" autocomplete="off">
+            <div class="input-wrap task-title-wrap">
+              <label for="taskTitle">ماذا تريد أن تنجز؟</label>
+              <input id="taskTitle" name="title" maxlength="100" placeholder="مثلاً: مراجعة درس الرياضيات" required>
+            </div>
+            <div class="form-row">
+              <div class="input-wrap">
+                <label for="taskSubject">المادة</label>
+                <select id="taskSubject" name="subject">
+                  <option value="عام">عام</option>
+                  <option value="الرياضيات">الرياضيات</option>
+                  <option value="العلوم">العلوم</option>
+                  <option value="اللغة العربية">اللغة العربية</option>
+                  <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+                  <option value="التاريخ">التاريخ</option>
+                  <option value="الحاسوب">الحاسوب</option>
+                  <option value="أخرى">أخرى</option>
+                </select>
+              </div>
+              <div class="input-wrap">
+                <label for="taskDue">تاريخ التسليم</label>
+                <input id="taskDue" name="due" type="date">
+              </div>
+              <div class="input-wrap">
+                <label for="taskPriority">الأولوية</label>
+                <select id="taskPriority" name="priority">
+                  <option value="normal">عادية</option>
+                  <option value="high">مهمة</option>
+                  <option value="low">منخفضة</option>
+                </select>
+              </div>
+              <button class="button button-primary add-button" type="submit"><span aria-hidden="true">＋</span> إضافة مهمة</button>
+            </div>
+            <p class="form-hint" id="formMessage" role="status" aria-live="polite"></p>
+          </form>
+
+          <div class="toolbar">
+            <div class="filter-tabs" role="group" aria-label="تصفية المهام">
+              <button class="filter-tab active" data-filter="all" type="button" aria-pressed="true">الكل</button>
+              <button class="filter-tab" data-filter="active" type="button" aria-pressed="false">قيد الإنجاز</button>
+              <button class="filter-tab" data-filter="done" type="button" aria-pressed="false">مكتملة</button>
+            </div>
+            <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="ابحث عن مهمة..." aria-label="ابحث عن مهمة"></label>
+          </div>
+
+          <div id="taskList" class="task-list" aria-live="polite"></div>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-illustration" aria-hidden="true">✎</div>
+            <h3 id="emptyTitle">قائمتك جاهزة!</h3>
+            <p id="emptyDescription">أضف أول مهمة دراسية، وخلي الباقي خطوة بخطوة.</p>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <article class="tip-card">
+            <span class="tip-spark" aria-hidden="true">✦</span>
+            <p class="eyebrow">تذكير لطيف</p>
+            <h2>التقدّم أهم من الكمال.</h2>
+            <p>قسّم المهمة الكبيرة إلى خطوات صغيرة. إنجاز بسيط اليوم يسهّل عليك الغد.</p>
+          </article>
+          <article class="subjects-card">
+            <div class="side-heading"><h3>حسب المادة</h3><span aria-hidden="true">▦</span></div>
+            <div id="subjectSummary" class="subject-summary"><p class="muted-note">ستظهر المواد هنا بعد إضافة المهام.</p></div>
+          </article>
+          <p class="privacy-note"><span aria-hidden="true">▣</span> بياناتك محفوظة على هذا الجهاز فقط.</p>
+        </aside>
+      </section>
+    </main>
+    <footer class="footer"><span>دَرْسلي</span><span>صُنع لتكون الدراسة أكثر ترتيباً.</span><a href="https://github.com/" target="_blank" rel="noreferrer">على GitHub ↗</a></footer>
+  </div>
+
+  <dialog id="editDialog" class="edit-dialog">
+    <form id="editForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">تعديل التفاصيل</p><h2>تحديث المهمة</h2></div><button class="icon-button" type="button" id="closeDialog" aria-label="إغلاق">×</button></div>
+      <input type="hidden" id="editId">
+      <div class="input-wrap"><label for="editTitle">اسم المهمة</label><input id="editTitle" maxlength="100" required></div>
+      <div class="form-row dialog-row">
+        <div class="input-wrap"><label for="editSubject">المادة</label><select id="editSubject"><option>عام</option><option>الرياضيات</option><option>العلوم</option><option>اللغة العربية</option><option>اللغة الإنجليزية</option><option>التاريخ</option><option>الحاسوب</option><option>أخرى</option></select></div>
+        <div class="input-wrap"><label for="editDue">تاريخ التسليم</label><input id="editDue" type="date"></div>
+      </div>
+      <div class="input-wrap"><label for="editPriority">الأولوية</label><select id="editPriority"><option value="normal">عادية</option><option value="high">مهمة</option><option value="low">منخفضة</option></select></div>
+      <div class="dialog-actions"><button class="button button-quiet" type="button" id="cancelEdit">إلغاء</button><button class="button button-primary" type="submit">حفظ التعديلات</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
